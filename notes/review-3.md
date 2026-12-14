@@ -23,3 +23,21 @@
 | 필수 수정 | 없음 | 없음 | 없음 |
 | 참고 | `reservations/views.py:66-67` | 줄이 길다(스타일) | 고치지 않아도 된다 |
 | 참고 (추측) | `reservations/views.py:66-67` | 08:00 · 19:30 경계와 일요일 휴무 설정을 직접 돌려 보지는 못했다. 테스트 C2에 이 경계가 있는지 확인하지 못했다 | 필요하면 08:00 예약과 19:30 예약을 합쳐 한도를 넘기는 케이스를 테스트에 더한다(이번 범위 밖 — 베이스라인 뒤 테스트는 고치지 않는다) |
+
+# 두 번째 리뷰 — code-review (`fixed-2` ~ 문제 3 수정 커밋)
+
+CLAUDE.md 「이번 작업」에서 고른 code-review의 두 축(Standards · Spec)을 서브에이전트가 직접 수행했다(읽기 전용, 테스트는 돌리지 않음). 앱 코드는 `reservations/views.py` 한 파일(+7/−2)이다.
+
+## 결론
+
+필수 수정 없음(Spec 0건 · Standards 0건).
+
+- Spec(확인): `views.py:51`이 `weekday()`(월=0)로 `closed_weekday`와 같은 체계를 쓴다. `views.py:66-73`이 서울 자정 ~ 다음 날 자정 범위로 합계를 센다(`TIME_ZONE="Asia/Seoul"` · `USE_TZ=True`). 업무 규칙의 E2 · E3 · E8 · E9와 맞는다. 판단 순서 · 문구 · 저장 · 알림은 그대로다(제약 1 · 2 · 3).
+- Standards(확인): 바꾼 앱 파일이 「바꿀 파일」 하나뿐이고 테스트 데이터에 맞춘 분기 · 상수가 없다.
+
+## 참고
+
+| 파일:줄 | 지적 | 확인 |
+|---|---|---|
+| `reservations/views.py:42` · `:66-67` | `make_aware(combine(날짜, 시각))` 꼴이 세 번 나온다(`pickup_at` · `day_start` · `day_end`). 지금은 필수가 아니다 | 추측 |
+| `reservations/views.py:66-73` · `reservations/status.py` | 「서울 날짜별 합계」 규칙이 `status.py`의 `daily_status()`(파이썬 합산)와 뷰(DB 범위 필터)에 따로 있어, 한쪽이 바뀌면 판단과 「예약 현황」 표가 어긋날 수 있다. 분석에서 일부러 묶지 않았고 `status.py`는 바꿀 파일이 아니다 | 추측 |
